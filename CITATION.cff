@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite it as below."
+title: "biosynfoni-cdk: stand-alone Biosynfoni fingerprinter and analyses"
+abstract: >-
+  Stand-alone Biosynfoni fingerprinter based on the Chemistry Development Kit (CDK), with the original and the
+  refined SMARTS patterns, and the analyses of the brief report "Implementation and refinement of the Biosynfoni
+  fingerprint in the molecular fragmentation framework MORTAR".
+type: software
+version: 1.0.0
+license:
+  - MIT
+  - LGPL-2.1-or-later
+repository-code: "https://github.com/JonasSchaub/biosynfoni-cdk"
+keywords:
+  - Biosynfoni
+  - fingerprint
+  - natural products
+  - Chemistry Development Kit
+  - cheminformatics
+authors:
+  - family-names: Schauer
+    given-names: Manuel
+    affiliation: "Institute for Bioinformatics and Chemoinformatics, Westphalian University of Applied Sciences"
+  - family-names: Raffelt
+    given-names: Marlon
+    affiliation: "Institute for Bioinformatics and Chemoinformatics, Westphalian University of Applied Sciences"
+  - family-names: Zielesny
+    given-names: Achim
+    affiliation: "Institute for Bioinformatics and Chemoinformatics, Westphalian University of Applied Sciences"
+  - family-names: Steinbeck
+    given-names: Christoph
+    affiliation: "Institute for Inorganic and Analytical Chemistry, Friedrich Schiller University Jena"
+  - family-names: Schaub
+    given-names: Jonas
+    affiliation: "Institute for Inorganic and Analytical Chemistry, Friedrich Schiller University Jena"

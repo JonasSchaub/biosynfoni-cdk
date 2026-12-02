@@ -1,0 +1,10 @@
+# Python packages of the analyses (analysis/python), tested with Python 3.12.11.
+# The scripts that compute the reference counts with the Python implementation of Biosynfoni (reference_counts.py,
+# atom_order_reference.py, prepare_chebi_labelled.py) need its own environment instead
+# (https://github.com/lucinamay/biosynfoni, commit 0ba4620, RDKit 2025.03.6), see REPRODUCIBILITY.md.
+numpy==2.3.0
+pandas==2.2.3
+scipy==1.15.2
+scikit-learn==1.6.1
+matplotlib==3.10.1
+Pillow==11.1.0

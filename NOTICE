@@ -1,0 +1,47 @@
+biosynfoni-cdk
+
+The code of this repository (Java and Python) and the count fingerprints in data/counts and data/reference are
+licensed under the MIT License (see LICENSE). Excepted are the fingerprinter
+(src/main/java/org/openscience/cdk/fingerprint) and its test (src/test/java/org/openscience/cdk/fingerprint): they are
+the Biosynfoni fingerprinter for the Chemistry Development Kit (CDK) by Marlon Raffelt, Manuel Schauer and Jonas Schaub
+with the refined patterns of this work, which we intend to contribute to the CDK; both files are included unchanged,
+keep the header of the CDK, and are licensed under the GNU Lesser General Public License, version 2.1 or any later
+version (see LICENSE-LGPL-2.1).
+
+The class prediction (analysis/python/classification.py) and the similarity along the reaction chains
+(analysis/python/reaction_chains.py) re-implement the experiments of the original Biosynfoni study
+(experiments/3_classification.py, experiments/2_biosynthetic_distance.py, experiments/4_visualisations.ipynb of
+https://github.com/lucinamay/biosynfoni) with the same methods and parameters. The data preparation
+(analysis/python/prepare_chebi_labelled.py) repeats the one of experiments/0_prep_data.py and takes over its class
+consolidation.
+
+The SMARTS patterns, key labels, and key order of the original pattern set (version full_1103) are taken from
+Biosynfoni (https://github.com/lucinamay/biosynfoni); the refined patterns are modifications of the original patterns.
+Biosynfoni is distributed under the following licence:
+
+MIT License
+
+Copyright (c) 2023 BioSynFoni (biosynfoni)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The input data in data/input come from ChEBI and from the data of the original Biosynfoni study and keep their
+licences, see data/README.md; so do the SMILES codes of the atom-order test in data/reference, which are derived from
+ChEBI. The biosynthetic reaction chains of the original study come from MetaCyc, whose licence does not allow
+redistribution; they are not included and are downloaded from the Zenodo record of the original study instead.

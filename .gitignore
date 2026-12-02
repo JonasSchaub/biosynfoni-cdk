@@ -22,3 +22,15 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# build output, IDE, and system files
+target/
+out/
+.idea/
+*.iml
+.DS_Store
+__pycache__/
+.Rhistory
+# reaction chains from MetaCyc, downloaded by run_analyses.sh (not redistributable)
+data/input/biosynthetic_chains_smiles.tsv
+data/input/chain_molecules.tsv
