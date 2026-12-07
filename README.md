@@ -56,7 +56,7 @@ and the numbers, figures, and tables of the brief report in `out/` ([REPRODUCIBI
 (`out/classification`, Fig. 2b), similarity along the reaction chains (`out/chains`, Additional file 1), match
 examples (Fig. 1), Table 1, and the run time. Requirements: Java 17 or later, Maven, Python 3 with the packages in
 `requirements.txt` (tested with Python 3.12; `pip install -r requirements.txt`). The whole run
-takes about 1.5 h on a laptop, mostly for the class prediction.
+takes about 7 min on a laptop (Apple M4 Pro), mostly for the count fingerprints and the run-time measurement.
 
 Atom-order test (Reproducibility section): the SMILES codes of the six atom orders and the counts of the Python
 reference implementation are computed with the Python environment of [Biosynfoni](https://github.com/lucinamay/biosynfoni)

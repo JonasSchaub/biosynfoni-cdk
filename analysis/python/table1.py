@@ -23,7 +23,7 @@ ROWS = [
     ("nonstnd_aminos", "Non-standard amino acid", "Amino acids", "any side chain, not only standard ones"),
     ("s_openpyr_C6O6", "Open-chain hexose (C6O6)", "Open-chain sugars", "no ring bonds"),
     ("s_openfur_C5O5", "Open-chain pentose (C5O5)", "Open-chain sugars", "no ring bonds"),
-    ("d_phenylC2N_9", "Phenyl-C2-N unit", "Phenethylamine", "chain not in a five-membered ring (indole)"),
+    ("d_phenylC2N_9", "Phenyl-C2-N unit", "Phenethylamine", "chain forms no five-membered ring with the benzene ring (indole)"),
     ("d_phenylC3_9_strict", "Phenyl-C3 unit", "Phenyl side chain; aromatic phenyl rings",
      "aromatic ring; side chain in no six-membered ring"),
     ("d_phenylC2_8_strict", "Phenyl-C2 unit", "Phenyl side chain; aromatic phenyl rings",

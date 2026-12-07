@@ -2,7 +2,7 @@
 
 Every number, figure, and table of the brief report, with the command that reproduces it from the root of this
 repository and the place where the result is printed or written. `run_analyses.sh` runs all steps marked "pipeline"
-in one go (about 1.5 h); the other steps need additional software or data, as stated. The folder `out/` is created by
+in one go (about 7 min on an Apple M4 Pro); the other steps need additional software or data, as stated. The folder `out/` is created by
 these runs and is not part of the repository; `data/counts` and `data/reference` are.
 
 Abbreviations of the commands:
@@ -30,13 +30,13 @@ BIOSYNFONI_PYTHON=<python of the Biosynfoni environment>   # https://github.com/
 
 | # | Result | Value | Reproduce | Read |
 | --- | --- | --- | --- | --- |
-| 8 | ChEBI three-star compounds with at least one changed count, refined vs original patterns | 35,960 of 52,578 (68%) | `python3 -I analysis/python/changed_compounds.py data` (pipeline) | printed; also first row ("any key") of `out/key_statistics.tsv` (row 11) |
+| 8 | ChEBI three-star compounds with at least one changed count, refined vs original patterns | 35,857 of 52,578 (68%) | `python3 -I analysis/python/changed_compounds.py data` (pipeline) | printed; also first row ("any key") of `out/key_statistics.tsv` (row 11) |
 | 9 | ChEBI three-star entries without a valid SMILES code | 19 of 52,597 | `run CountMatrix sdf ChEBI_complete_3star.sdf compounds.tsv` with the SDF of ChEBI release 241 (link and checksum in `data/README.md`); writes `data/input/chebi_3star_compounds.tsv` byte-identically | standard error: "52597 records, 52578 written, 19 left out" and the 19 IDs |
-| 10 | labelled ChEBI compounds with at least one changed count | 13,394 of 16,822 (80%) | `changed_compounds.py` (row 8) | printed |
+| 10 | labelled ChEBI compounds with at least one changed count | 13,385 of 16,822 (80%) | `changed_compounds.py` (row 8) | printed |
 | 11 | ChEBI three-star compounds whose count of a key changes, per key: 22 of the 39 keys change, from 17 (NADH) to 13,040 (methylmalonyl unit), e.g. phosphate 9,099, open-chain pentose 7,840, open-chain hexose 6,628, carbocycle C10 5,084; mostly lower counts, higher counts mainly for the amino acid keys and the hydroxyl key | see `out/key_statistics.tsv` | `python3 -I analysis/python/key_statistics.py data/counts/chebi_3star_original.tsv data/counts/chebi_3star_variants.tsv out/key_statistics.tsv` (pipeline) | columns `changed`, `lower`, `higher`; Fig. 2a |
 | 12 | class prediction with both fingerprints (multilabel random forests, 1,000 trees, maximum depth 100, same random five-fold split): F1 similar in all seven classes | see table | `python3 -I analysis/python/classification.py data out/classification` (pipeline) | `out/classification/classification_summary.tsv`, `classification_metrics_per_fold.tsv`; Fig. 2b |
 | 13 | Tanimoto similarity along the 486 reaction chains decreases with the number of reaction steps, no marked differences between the pattern sets | see tables | `python3 -I analysis/python/reaction_chains.py data out/chains` (pipeline) | `out/chains/similarity_per_separation.tsv`, `separation_statistics.tsv`; Additional file 1 |
-| 14 | changed compounds in the reaction chain molecules (counts in `data/counts`) | 1,963 of 2,752 | `changed_compounds.py` (row 8) | printed |
+| 14 | changed compounds in the reaction chain molecules (counts in `data/counts`) | 1,958 of 2,752 | `changed_compounds.py` (row 8) | printed |
 
 ## Figures, tables, additional files
 
