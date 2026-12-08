@@ -29,13 +29,14 @@ import org.openscience.cdk.exception.CDKException;
 import org.openscience.cdk.graph.Cycles;
 import org.openscience.cdk.graph.GraphUtil;
 import org.openscience.cdk.graph.invariant.Canon;
+import org.openscience.cdk.interfaces.IAtom;
 import org.openscience.cdk.interfaces.IAtomContainer;
 import org.openscience.cdk.interfaces.IElement;
+import org.openscience.cdk.interfaces.IPseudoAtom;
 import org.openscience.cdk.smarts.SmartsPattern;
-import org.openscience.cdk.tools.ILoggingTool;
-import org.openscience.cdk.tools.LoggingToolFactory;
 import org.openscience.cdk.tools.manipulator.AtomContainerManipulator;
 
+import java.util.AbstractMap;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -86,13 +87,15 @@ import java.util.Map;
  * The given {@link IAtomContainer} is not modified. The SMARTS patterns are matched against a copy, in which
  * explicit hydrogen atoms are suppressed (i.e. converted to implicit hydrogen counts, see
  * {@link AtomContainerManipulator#copyAndSuppressedHydrogens(IAtomContainer)}) and on which ring perception and
- * aromaticity detection are applied ({@link SmartsPattern#prepare(IAtomContainer)}). Suppressing the explicit
+ * aromaticity detection are applied ({@link Cycles#markRingAtomsAndBonds(IAtomContainer)} and
+ * {@link SmartsPattern#prepare(IAtomContainer)}). Suppressing the explicit
  * hydrogen atoms is necessary because several patterns use the SMARTS primitives D (number of explicit connections,
  * which includes explicit hydrogen atoms) and h (number of implicit hydrogen atoms), which were written for
  * heavy-atom graphs with implicit hydrogen atoms, as the reference implementation receives them from RDKit. With
  * explicit hydrogen atoms, e.g. a methyl group would not be matched and the oxygen atom of a hydroxyl group would be
  * matched as ether. Like this, the fingerprint of a molecule does not depend on whether its hydrogen atoms are
- * explicit or implicit.
+ * explicit or implicit. The implicit hydrogen counts of all atoms except pseudo atoms have to be set, otherwise a
+ * {@link CDKException} is thrown.
  * </p>
  *
  * <p><b>Original and refined fingerprint:</b> several SMARTS patterns of the reference implementation (version
@@ -154,7 +157,7 @@ import java.util.Map;
  *   <li>
  *       Unlike the reference Python implementation, count fingerprints are returned as an {@link IntArrayCountFingerprint}.
  *       Consequently, features with a count of zero are omitted from the underlying representation
- *       instead of being stored explicitly. This way this Fingerprint is can be used with {@link org.openscience.cdk.similarity.Tanimoto}
+ *       instead of being stored explicitly. This way, the fingerprint can be used with {@link org.openscience.cdk.similarity.Tanimoto}.
  *   </li>
  *   <li>
  *       Matching can always differ due to the use of different toolkits and therefore the use of different aromaticity models, for example:
@@ -317,16 +320,21 @@ public class BiosynfoniFingerprinter extends AbstractFingerprinter {
          * ending in a nitrogen atom.
          * </p>
          * <p>
-         * Refined pattern: the first chain carbon atom must not be part of a five-membered ring, and the chain is
-         * written with any-bond expressions. In the original pattern, the chain is written without bond symbols, i.e.
-         * with single or aromatic bonds, and may form a five-membered ring with the benzene ring, so that the pyrrole
-         * ring of every indole is matched as phenethylamine unit. Isoquinolines, whose phenethylamine unit forms a
-         * six-membered ring with the benzene ring, are still matched.
+         * Refined pattern: the benzene ring atom that carries the chain must not be part of a five-membered ring, i.e.
+         * the first chain carbon atom must not belong to a five-membered ring fused to the benzene ring, and the chain
+         * is written with any-bond expressions. In the original pattern, the chain is written without bond symbols,
+         * i.e. with single or aromatic bonds, and may form a five-membered ring with the benzene ring, so that the
+         * pyrrole ring of every indole is matched as phenethylamine unit, as well as, e.g., 2-aminoindane. The refined
+         * condition also excludes chains that leave such a ring after the first carbon atom, e.g. the side chain of
+         * gramine or of indan-1-ylmethanamine. Like the ring condition of the phenyl patterns (see
+         * {@link #D_PHENYL_C3}), the condition refers to the benzene ring, but only to five-membered rings, so that
+         * isoquinolines, whose phenethylamine unit forms a six-membered ring with the benzene ring, are still matched,
+         * as are chains in five-membered rings that are not fused to the benzene ring, e.g. in 3-phenylpyrrolidine.
          * </p>
          */
         D_PHENYL_C2N("d_phenylC2N_9",
                 "c1ccccc1[#6][#6][#7]",
-                "c1ccccc1[#6;!$(*~1~*~*~*~*~1)]~[#6]~[#7]"),
+                "c1cccc[c;!$(*~1~*~*~*~*~1)]1[#6]~[#6]~[#7]"),
         /**
          * Six-membered nitrogen-containing ring.
          * <p>
@@ -869,22 +877,24 @@ public class BiosynfoniFingerprinter extends AbstractFingerprinter {
         return new BiosynfoniCountFingerprint(filteredMatches);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The map contains the labels of all keys (see {@link BiosynfoniKey#getLabel()}) with their counts, including
+     * the keys without a match (count 0), also for an empty molecule.</p>
+     */
     @Override
     public Map<String, Integer> getRawFingerprint(IAtomContainer container) throws CDKException {
 
         if (container == null) {
             throw new NullPointerException("container must not be null");
         }
-        if (container.isEmpty()) {
-            return new HashMap<>((BiosynfoniFingerprinter.FINGERPRINT_SIZE + 1) * 4 / 3);
-        }
-
-        List<List<int[]>> filteredMatches = this.getFilteredMatches(container);
+        List<List<int[]>> filteredMatches = container.isEmpty() ? null : this.getFilteredMatches(container);
         Map<String, Integer> rawFingerprint = new HashMap<>((BiosynfoniFingerprinter.FINGERPRINT_SIZE + 1) * 4 / 3);
 
         int index = 0;
         for (BiosynfoniKey key : BiosynfoniKey.values()) {
-            rawFingerprint.put(key.getLabel(), filteredMatches.get(index).size());
+            rawFingerprint.put(key.getLabel(), filteredMatches == null ? 0 : filteredMatches.get(index).size());
             index++;
         }
         return rawFingerprint;
@@ -893,6 +903,44 @@ public class BiosynfoniFingerprinter extends AbstractFingerprinter {
     @Override
     public int getSize() {
         return BiosynfoniFingerprinter.FINGERPRINT_SIZE;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The parameters are the pattern set ({@link #isOriginalFingerprint()}) and the settings of the two overlap
+     * filters, so that the version description ({@link #getVersionDescription()}) distinguishes fingerprints that
+     * were generated with different configurations.</p>
+     */
+    @Override
+    protected List<Map.Entry<String, String>> getParameters() {
+        return Arrays.asList(
+                new AbstractMap.SimpleImmutableEntry<>("isOriginalFingerprint",
+                        Boolean.toString(this.isOriginalFingerprint)),
+                new AbstractMap.SimpleImmutableEntry<>("intraSubOverlapToggle",
+                        Boolean.toString(this.intraSubOverlapToggle)),
+                new AbstractMap.SimpleImmutableEntry<>("interSubOverlapToggle",
+                        Boolean.toString(this.interSubOverlapToggle)));
+    }
+
+    /**
+     * Checks that the implicit hydrogen count is set for every atom of the given molecule, except for pseudo atoms.
+     * Several SMARTS patterns use the primitives h and D, and the canonical atom order of the intra-substructure
+     * overlap filter ({@link Canon#label(IAtomContainer, int[][])}) requires the implicit hydrogen counts. Without
+     * this check, a molecule without implicit hydrogen counts would be matched as if the counts were 0 without overlap
+     * filter, but would cause a {@link NullPointerException} with the intra-substructure overlap filter.
+     *
+     * @param aMolecule the molecule to check
+     * @throws CDKException if the implicit hydrogen count of an atom other than a pseudo atom is not set
+     */
+    private static void checkImplicitHydrogenCounts(IAtomContainer aMolecule) throws CDKException {
+        for (IAtom atom : aMolecule.atoms()) {
+            if (atom.getImplicitHydrogenCount() == null && !(atom instanceof IPseudoAtom)) {
+                throw new CDKException("The implicit hydrogen count of an atom (" + atom.getSymbol()
+                        + ") is not set; it has to be set before the Biosynfoni fingerprint is generated, e.g. by"
+                        + " the CDKHydrogenAdder");
+            }
+        }
     }
 
     /**
@@ -917,10 +965,15 @@ public class BiosynfoniFingerprinter extends AbstractFingerprinter {
      *
      * @param container the molecule to search for SMARTS pattern matches
      * @return a list containing the filtered matches for each SMARTS pattern
+     * @throws CDKException if the implicit hydrogen count of an atom is not set, see
+     *                      {@link #checkImplicitHydrogenCounts(IAtomContainer)}
      */
-    private List<List<int[]>> getFilteredMatches(IAtomContainer container) {
+    private List<List<int[]>> getFilteredMatches(IAtomContainer container) throws CDKException {
         IAtomContainer molecule = AtomContainerManipulator.copyAndSuppressedHydrogens(container);
-        //marks ring atoms and bonds and applies the Daylight aromaticity model for all patterns
+        BiosynfoniFingerprinter.checkImplicitHydrogenCounts(molecule);
+        //marks ring atoms and bonds (for the ring primitives, e.g. R, r, and @) and applies the Daylight aromaticity
+        // model for all patterns; SmartsPattern.prepare() only requests the aromaticity detection
+        Cycles.markRingAtomsAndBonds(molecule);
         SmartsPattern.prepare(molecule);
         int[] canonicalIndex = null;
         if (this.intraSubOverlapToggle) {
@@ -1202,7 +1255,8 @@ public class BiosynfoniFingerprinter extends AbstractFingerprinter {
  * substructure key, and the stored value represents the number of matches for that key.
  * <p>
  * This implementation provides read-only access to the fingerprint counts.
- * Methods intended for mutable fingerprints are currently not supported.
+ * The methods that would modify the fingerprint ({@link #merge(ICountFingerprint)} and
+ * {@link #setBehaveAsBitFingerprint(boolean)}) throw an {@link UnsupportedOperationException}.
  */
 final class BiosynfoniCountFingerprint extends IntArrayCountFingerprint {
     public BiosynfoniCountFingerprint(List<List<int[]>> filteredMatches) {
@@ -1229,5 +1283,27 @@ final class BiosynfoniCountFingerprint extends IntArrayCountFingerprint {
             this.hitHashes[i] = hashes.get(i);
             this.numOfHits[i] = values.get(i);
         }
+    }
+
+    /**
+     * Not supported, since the fingerprint is read-only.
+     *
+     * @param fp the fingerprint that would be merged into this one
+     * @throws UnsupportedOperationException always
+     */
+    @Override
+    public void merge(ICountFingerprint fp) {
+        throw new UnsupportedOperationException("The Biosynfoni count fingerprint is read-only");
+    }
+
+    /**
+     * Not supported, since the fingerprint is read-only.
+     *
+     * @param behaveAsBitFingerprint whether the fingerprint would behave as a bit fingerprint
+     * @throws UnsupportedOperationException always
+     */
+    @Override
+    public void setBehaveAsBitFingerprint(boolean behaveAsBitFingerprint) {
+        throw new UnsupportedOperationException("The Biosynfoni count fingerprint is read-only");
     }
 }

@@ -44,6 +44,8 @@ import org.openscience.cdk.smiles.SmilesParser;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
+import java.util.HashSet;
+import java.util.Map;
 
 /**
  * Test class for {@link BiosynfoniFingerprinter}.
@@ -905,6 +907,14 @@ class BiosynfoniFingerprinterTest {
                 {"NCCc1c[nH]c2ccccc12", 10, 1, 0},
                 {"C1Cc2ccccc2CN1", 10, 1, 1},
                 {"NCCc1ccccc1", 10, 1, 1},
+                //chains whose first carbon atom belongs to a five-membered ring fused to the benzene ring
+                // (2-aminoindane, gramine, indan-1-ylmethanamine) are no phenethylamine units (key 10), chains in
+                // five-membered rings that are not fused to the benzene ring are
+                {"NC1Cc2ccccc2C1", 10, 2, 0},
+                {"CN(C)Cc1c[nH]c2ccccc12", 10, 2, 0},
+                {"NCC1CCc2ccccc12", 10, 1, 0},
+                {"c1ccccc1C1CCNC1", 10, 1, 1},
+                {"NC1CCCC1c1ccccc1", 10, 1, 1},
                 //phenyl units (keys 13 to 15) need an aromatic ring and a side chain outside of six-membered rings
                 {"CCCC1CCCCC1", 13, 1, 0},
                 {"CCCC1CCCCC1", 15, 1, 0},
@@ -947,5 +957,74 @@ class BiosynfoniFingerprinterTest {
             Assertions.assertEquals((int) testCase[3], this.biosynfoniFingerprinter.getCountFingerprint(mol).getCountForHash(key),
                     "refined, " + message);
         }
+    }
+
+    /**
+     * Verifies that the version description distinguishes the pattern sets and the overlap filter settings.
+     */
+    @Test
+    void testVersionDescription() {
+        String refined = new BiosynfoniFingerprinter().getVersionDescription();
+        String original = new BiosynfoniFingerprinter(false, false, true).getVersionDescription();
+        String intra = new BiosynfoniFingerprinter(true, false).getVersionDescription();
+        String inter = new BiosynfoniFingerprinter(false, true).getVersionDescription();
+        Assertions.assertTrue(refined.contains("isOriginalFingerprint=false"), refined);
+        Assertions.assertTrue(original.contains("isOriginalFingerprint=true"), original);
+        Assertions.assertTrue(intra.contains("intraSubOverlapToggle=true"), intra);
+        Assertions.assertTrue(inter.contains("interSubOverlapToggle=true"), inter);
+        Assertions.assertEquals(4, new HashSet<>(Arrays.asList(refined, original, intra, inter)).size());
+    }
+
+    /**
+     * Verifies that a molecule with an unset implicit hydrogen count causes a {@link CDKException} with and without
+     * overlap filters, while an unset implicit hydrogen count of a pseudo atom is accepted.
+     */
+    @Test
+    void testUnsetImplicitHydrogenCount() throws CDKException {
+        for (boolean[] filters : new boolean[][]{{false, false}, {true, false}, {false, true}, {true, true}}) {
+            for (boolean isOriginal : new boolean[]{false, true}) {
+                BiosynfoniFingerprinter bfp = new BiosynfoniFingerprinter(filters[0], filters[1], isOriginal);
+                IAtomContainer mol = this.smilesParser.parseSmiles("CCO");
+                mol.getAtom(0).setImplicitHydrogenCount(null);
+                Assertions.assertThrows(CDKException.class, () -> bfp.getCountFingerprint(mol));
+                Assertions.assertThrows(CDKException.class, () -> bfp.getBitFingerprint(mol));
+                Assertions.assertThrows(CDKException.class, () -> bfp.getRawFingerprint(mol));
+                IAtomContainer pseudo = this.smilesParser.parseSmiles("*CCO");
+                pseudo.getAtom(0).setImplicitHydrogenCount(null);
+                Assertions.assertEquals(bfp.getRawFingerprint(this.smilesParser.parseSmiles("*CCO")),
+                        bfp.getRawFingerprint(pseudo));
+            }
+        }
+    }
+
+    /**
+     * Verifies that the raw fingerprint contains all key labels, also for an empty molecule, where every count is 0.
+     */
+    @Test
+    void testRawFingerprintAllKeys() throws CDKException {
+        Map<String, Integer> empty = this.biosynfoniFingerprinter.getRawFingerprint(
+                SilentChemObjectBuilder.getInstance().newAtomContainer());
+        Map<String, Integer> ethanol = this.biosynfoniFingerprinter.getRawFingerprint(
+                this.smilesParser.parseSmiles("CCO"));
+        Assertions.assertEquals(39, empty.size());
+        Assertions.assertEquals(ethanol.keySet(), empty.keySet());
+        Assertions.assertTrue(empty.values().stream().allMatch(count -> count == 0));
+        Assertions.assertEquals(0, this.biosynfoniFingerprinter.getCountFingerprint(
+                SilentChemObjectBuilder.getInstance().newAtomContainer()).numOfPopulatedbins());
+    }
+
+    /**
+     * Verifies that the count fingerprint is read-only: the methods that would modify it throw an
+     * {@link UnsupportedOperationException}, and the Tanimoto similarity can still be calculated.
+     */
+    @Test
+    void testCountFingerprintReadOnly() throws CDKException {
+        ICountFingerprint fingerprint = this.biosynfoniFingerprinter.getCountFingerprint(
+                this.smilesParser.parseSmiles("CCO"));
+        ICountFingerprint other = this.biosynfoniFingerprinter.getCountFingerprint(
+                this.smilesParser.parseSmiles("CCCO"));
+        Assertions.assertThrows(UnsupportedOperationException.class, () -> fingerprint.merge(other));
+        Assertions.assertThrows(UnsupportedOperationException.class, () -> fingerprint.setBehaveAsBitFingerprint(true));
+        Assertions.assertEquals(1.0, Tanimoto.calculate(fingerprint, fingerprint), 1e-9);
     }
 }

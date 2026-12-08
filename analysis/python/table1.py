@@ -23,7 +23,7 @@ ROWS = [
     ("nonstnd_aminos", "Non-standard amino acid", "Amino acids", "any side chain, not only standard ones"),
     ("s_openpyr_C6O6", "Open-chain hexose (C6O6)", "Open-chain sugars", "no ring bonds"),
     ("s_openfur_C5O5", "Open-chain pentose (C5O5)", "Open-chain sugars", "no ring bonds"),
-    ("d_phenylC2N_9", "Phenyl-C2-N unit", "Phenethylamine", "chain not in a five-membered ring (indole)"),
+    ("d_phenylC2N_9", "Phenyl-C2-N unit", "Phenethylamine", "first chain carbon in no five-membered ring fused to the benzene ring (indole)"),
     ("d_phenylC3_9_strict", "Phenyl-C3 unit", "Phenyl side chain; aromatic phenyl rings",
      "aromatic ring; side chain in no six-membered ring"),
     ("d_phenylC2_8_strict", "Phenyl-C2 unit", "Phenyl side chain; aromatic phenyl rings",
@@ -87,9 +87,9 @@ def openxml(segs):
 
 patterns = {r["label"]: (r["original SMARTS"], r["variant SMARTS"]) for r in csv.DictReader(open(S4), delimiter="\t")}
 # relative column widths (number of dashes); build_v3.py sets the absolute widths for the landscape page
-md = ["| Key | Variant | Change | Original pattern | Variant pattern |",
+md = ["| Key | Variant | Change | Original pattern (reference implementation) | Refined pattern (this work) |",
       "|-------|-------|---------|-----------------|-----------------|"]
-tsv = [["key", "variant", "change", "original pattern (shortened)", "variant pattern (shortened)"]]
+tsv = [["key", "variant", "change", "original pattern (shortened)", "refined pattern (shortened)"]]
 for label, name, variant, change in ROWS:
     original, changed = MANUAL.get(label) or patterns[label]
     seg_o, seg_v = segments(original, changed, shorten=label not in MANUAL)
