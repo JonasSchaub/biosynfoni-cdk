@@ -32,7 +32,6 @@ ROWS = [
     ("d2_methylmalonyl_C3", "Methylmalonyl (C3)", "Methylmalonyl", "methyl group on a branching, non-carbonyl carbon"),
     ("phosphate_2", "Phosphate", "Phosphate/sulfonate", "one match per phosphorus atom"),
     ("sulfonate_2", "Sulfonate", "Phosphate/sulfonate", "one match per sulfur atom"),
-    ("n_nitrate_1", "Terminal nitrogen", "Terminal nitrogen", "single bond only (no nitriles, imines)"),
     ("o_ether_1", "Ether oxygen", "Ether", "no peroxides"),
     ("o_hydroxyl_1", "Hydroxyl group", "Hydroxyl, hemiacetal; hydroxyl, nitro/N-oxide",
      "includes hemiacetal OH; excludes nitro and N-oxide oxygen"),

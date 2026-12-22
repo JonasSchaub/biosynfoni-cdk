@@ -1,5 +1,5 @@
 """Biosynfoni similarity along the biosynthetic reaction chains of the original study (its Fig. 2c), original
-patterns vs all 13 pattern variants; the ridge plot is Fig. S1 (Additional file 1) of the brief report.
+patterns vs all 12 pattern variants; the ridge plot is Fig. S1 (Additional file 1) of the brief report.
 
 Reproduces experiments/2_biosynthetic_distance.py: compound pairs (x, x+n) with n = 1..6 reactions between them,
 counted (multiset) Tanimoto similarity, randomly shuffled pairs as control (each pair column sampled independently,
@@ -28,7 +28,7 @@ from sklearn.metrics import roc_auc_score
 MAX_SEPARATION = 6
 FINGERPRINTS = {"original": "counts/chain_molecules_original.tsv", "variant": "counts/chain_molecules_variants.tsv"}
 COLOURS = {"original": "#c25e00", "variant": "#2b5a8c"}
-LABELS = {"original": "original patterns", "variant": "all 13 variants"}
+LABELS = {"original": "original patterns", "variant": "all 12 variants"}
 LINESTYLES = {"original": "-", "variant": "--"}
 
 
