@@ -38,21 +38,29 @@ VARIANTS = OrderedDict([
                      "Both patterns follow the amino acid templates of the Daylight SMARTS examples and match only the "
                      "amino nitrogen atom. The standard pattern lists glycine, proline, and 17 side chains; the side "
                      "chain of glutamine is missing from the Daylight list, so that glutamine is matched by neither key. "
+                     "Arginine is only matched if the double bond of its guanidine group is written to a terminal "
+                     "nitrogen atom, whereas the lysine side chain accepts any substituent on its nitrogen atom, e.g. in "
+                     "N6-acetyllysine, and also matches the ring of pipecolic acid. "
                      "The standard pattern accepts free amino groups and peptide nitrogen atoms with one hydrogen atom, "
-                     "and acids, carboxylates, or amides, but no N-alkylated residues and no esters. The non-standard "
+                     "and acids, carboxylates, or amides, but no N-alkylated residues in peptides, no protonated "
+                     "N-alkylated amino acids, and no esters. The non-standard "
                      "pattern is explained as “generic amino acid but not a standard amino acid”, but its first part "
                      "lists the same 17 standard side chains instead of a generic one; it therefore matches only "
                      "standard side chains with a modified amino or carboxy group, e.g. alanine methyl ester, and no "
                      "amino acid with a non-standard side chain, e.g. L-DOPA.",
                      "The standard pattern also accepts N-alkylated residues, e.g. N-methylated residues in peptides, "
-                     "and esters, e.g. in depsipeptides, and contains the glutamine side chain. The first part of the "
+                     "with a neutral and with a protonated nitrogen atom, and esters, e.g. in depsipeptides. It contains "
+                     "the glutamine side chain and both notations of the arginine side chain, and the nitrogen atom of "
+                     "the lysine side chain must not carry a substituent. The first part of the "
                      "non-standard pattern accepts any side chain at the alpha carbon atom, including "
                      "alpha,alpha-disubstituted amino acids; residues matched by the refined standard pattern are "
                      "excluded. Residues with a modified side chain, e.g. O-phosphoserine, O-glycosylated serine, "
-                     "S-substituted cysteine, or cystine, therefore count as non-standard.",
+                     "S-substituted cysteine, cystine, or N6-acetyllysine, therefore count as non-standard, as does "
+                     "pipecolic acid.",
                      "The explanation of the standard key refers to the 20 standard amino acids, that of the "
                      "non-standard key to a generic amino acid; N-methylation and esterification modify the backbone, "
-                     "not the side chain that identifies a standard amino acid. Since the patterns match only the "
+                     "not the side chain that identifies a standard amino acid. The count must not depend on the "
+                     "tautomeric or charged form in which an amino acid is written. Since the patterns match only the "
                      "amino nitrogen atom, the amino acid backbone of this atom is highlighted.")),
     ("Open-chain sugars", (["s_openpyr_C6O6", "s_openfur_C5O5"],
                            "The patterns are chains of six or five carbon atoms that each carry an oxygen atom, with "
@@ -72,7 +80,7 @@ VARIANTS = OrderedDict([
                         "(c1cccc[c;!$(*~1~*~*~*~*~1)]1…), i.e. the first chain carbon atom must not belong to a "
                         "five-membered ring fused to the benzene ring; the chain is written with any-bond "
                         "expressions.",
-                        "The key stands for the C6C2N unit of phenylalanine and tyrosine (Dewick). In most natural "
+                        "The key stands for the C6C2N unit of phenylalanine and tyrosine (Dewick 2009). In most natural "
                         "products, a five-membered ring fused to the benzene ring is the pyrrole ring of a "
                         "tryptophan-derived indole, whose C2, C3, and N1 stem from ribose and anthranilate, not from a "
                         "phenylethylamine unit; indoles are covered by the indole-C2-N key. Six-membered ring closures "
@@ -107,8 +115,12 @@ VARIANTS = OrderedDict([
                        "branching point as in polyketide chains built from methylmalonyl units.",
                        "In methylmalonyl-derived units, the methyl group is a branch of the chain. Without overlap "
                        "filters, a methyl branch with two chain neighbours is matched twice, as with the original "
-                       "pattern (2-methylbutanoic acid). Terpenoid methyl groups are still matched; with the "
-                       "inter-substructure overlap filter, they are taken by the isoprene key first.")),
+                       "pattern: both matches contain the methyl group and the branching carbon atom, but a different "
+                       "neighbour (in 2-methylbutanoic acid, the carboxy carbon atom or the CH2 group). Matches that "
+                       "consist of exactly the same atoms are always counted only once. With the intra-substructure "
+                       "overlap filter, such a methyl branch is counted once. Terpenoid methyl groups are still "
+                       "matched; with the inter-substructure overlap filter, they are taken by the isoprene key "
+                       "first.")),
     ("Phosphate/sulfonate", (["phosphate_2", "sulfonate_2"],
                              "The patterns P~O and S~O match every phosphorus–oxygen and sulfur–oxygen pair, so that a "
                              "phosphate or sulfate group is counted four times, although the explanation states that "
@@ -148,10 +160,17 @@ VARIANTS = OrderedDict([
                          "fused and bridged ring systems: naphthalene contains a ten-membered cycle, cubane sixteen "
                          "six-membered cycles.",
                          "The ring keys count the relevant cycles, i.e. the cycles of the union of all minimum cycle "
-                         "bases (Vismara), as computed by the CDK, that consist of three to ten carbon atoms.",
+                         "bases (Vismara 1997), as computed by the CDK, that consist of three to ten carbon atoms.",
                          "The keys describe carbocycles, not paths around fused or bridged ring systems; every face of "
                          "cubane remains a four-membered ring (6 → 6).")),
 ])
+# references cited in the texts of the variants, in the style of the brief report
+REFERENCES = {
+    "Phenethylamine": "Dewick PM (2009) Medicinal natural products: a biosynthetic approach, 3rd edn. Wiley, "
+                      "Chichester. doi:10.1002/9780470742761",
+    "Ring perception": "Vismara P (1997) Union of all the minimum cycle bases of a graph. Electron J Comb 4:R9. "
+                       "doi:10.37236/1294",
+}
 INTRO = ("Each of the following pages describes one of the 12 pattern variants of Table 1: the problem of the original "
          "pattern of the Python reference implementation (Biosynfoni version “full_1103”), the refined pattern, and "
          "the reason for the refinement, followed by the number of ChEBI three-star compounds (release 241, 52,578 "
@@ -229,6 +248,8 @@ def main(examples_dir, statistics_path, output_path):
             y = text(fig, 0.06, y, "Refined pattern. " + refinement, 118)
             y = text(fig, 0.06, y, "Reason. " + reason, 118)
             y = text(fig, 0.06, y, effect(keys, stats), 118, color="#333333")
+            if variant in REFERENCES:
+                y = text(fig, 0.06, y, "Reference. " + REFERENCES[variant], 118, color="#333333")
             y -= 0.012
             fig.text(0.47, y, "original pattern (reference implementation)", fontsize=8.5, ha="center", va="top",
                      fontweight="bold")
