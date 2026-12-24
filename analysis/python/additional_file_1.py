@@ -14,7 +14,7 @@ TITLE = ("Implementation and refinement of the Biosynfoni fingerprint in the mol
 AUTHORS = "Manuel Schauer, Marlon Raffelt, Achim Zielesny, Christoph Steinbeck, Jonas Schaub"
 CAPTION = ("Fig. S1 Count-based Tanimoto similarity of compound pairs along the 486 biosynthetic reaction chains of "
            "the original study (from MetaCyc), by the number of reactions between the two compounds (1 to 6), and "
-           "of random compound pairs, computed with the original patterns and with all 13 pattern variants, without "
+           "of random compound pairs, computed with the original patterns and with all 12 pattern variants, without "
            "overlap filters. Curves are kernel density estimates; n is the number of pairs. As in the original "
            "study, pairs with a missing structure are left out, and the similarity of two empty fingerprints is "
            "set to 0. The similarity decreases with the number of reactions for both pattern sets, and the two "

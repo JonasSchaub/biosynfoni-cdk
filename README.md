@@ -9,7 +9,7 @@ doi:10.1186/s13321-025-01081-6) is a count fingerprint of 39 substructure keys n
 blocks. This repository provides it for the CDK with two pattern sets:
 
 - **original**: the SMARTS patterns of the reference implementation (version `full_1103`);
-- **refined** (default): the patterns with 13 refinements (pattern variants) that make them match what their key names
+- **refined** (default): the patterns with 12 refinements (pattern variants) that make them match what their key names
   state, e.g. open-chain sugar patterns that no longer match sugar rings, one phosphate per phosphorus atom, and ring
   keys determined by ring perception instead of cyclic SMARTS paths.
 
@@ -19,7 +19,7 @@ The fingerprint keeps its 39 positions and their order in both cases.
 
 The same keys, patterns, matching, and overlap filters are implemented in the Biosynfoni fragmenter of
 [MORTAR](https://github.com/FelixBaensch/MORTAR), which returns every match as a fragment, so that the matches can be
-inspected in the GUI; there, each of the 13 pattern variants can also be switched on separately. The fingerprinter is
+inspected in the GUI; there, each of the 12 pattern variants can also be switched on separately. The fingerprinter is
 the Biosynfoni fingerprinter for the CDK by Marlon Raffelt, Manuel Schauer and Jonas Schaub with the refined patterns
 of this work, which we intend to contribute to the CDK; its source file and test are therefore included unchanged, in
 the package of the CDK (`org.openscience.cdk.fingerprint`).
@@ -54,9 +54,9 @@ downloads the reaction chains of the original study from Zenodo (they come from 
 allow redistribution, so they are not included) and computes, from `data/input`, the count matrices in `data/counts`
 and the numbers, figures, and tables of the brief report in `out/` ([REPRODUCIBILITY.md](REPRODUCIBILITY.md) lists every result of the brief report with its command): changes of every key between the pattern sets (`out/key_statistics.tsv`, Fig. 2a), class prediction
 (`out/classification`, Fig. 2b), similarity along the reaction chains (`out/chains`, Additional file 1), match
-examples (Fig. 1), Table 1, and the run time. Requirements: Java 17 or later, Maven, Python 3 with the packages in
+examples (Fig. 1), Table 1, the pattern variants with example matches (Additional file 2), and the run time. Requirements: Java 17 or later, Maven, Python 3 with the packages in
 `requirements.txt` (tested with Python 3.12; `pip install -r requirements.txt`). The whole run
-takes about 1.5 h on a laptop, mostly for the class prediction.
+takes about 7 min on a laptop (Apple M4 Pro), mostly for the count fingerprints and the run-time measurement.
 
 Atom-order test (Reproducibility section): the SMILES codes of the six atom orders and the counts of the Python
 reference implementation are computed with the Python environment of [Biosynfoni](https://github.com/lucinamay/biosynfoni)

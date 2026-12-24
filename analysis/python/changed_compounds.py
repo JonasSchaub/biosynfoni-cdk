@@ -1,4 +1,4 @@
-"""Number of compounds with at least one changed count between the original and the refined fingerprint (all 13
+"""Number of compounds with at least one changed count between the original and the refined fingerprint (all 12
 pattern variants), per count set in data/counts (Effect of the pattern variants).
 
 Usage: python3 -I changed_compounds.py <data folder>
