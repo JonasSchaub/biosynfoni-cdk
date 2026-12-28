@@ -1,5 +1,5 @@
 """Biosynfoni similarity along the biosynthetic reaction chains of the original study (its Fig. 2c), original
-patterns vs all 12 pattern variants; the ridge plot is Fig. S1 (Additional file 1) of the brief report.
+patterns vs all 12 pattern variants; the ridge plot is Fig. S13 (Additional file 2) of the brief report.
 
 Reproduces experiments/2_biosynthetic_distance.py: compound pairs (x, x+n) with n = 1..6 reactions between them,
 counted (multiset) Tanimoto similarity, randomly shuffled pairs as control (each pair column sampled independently,

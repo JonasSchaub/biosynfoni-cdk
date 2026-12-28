@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Depictions of example molecules for every pattern variant (Additional file 2): the matches of the original and of
+ * Depictions of example molecules for every pattern variant (Additional file 1): the matches of the original and of
  * the refined pattern of a key, without overlap filters, highlighted as in Fig. 1 (see
  * {@link MatchExamples#highlighted}). The number of matches is checked against the count of the fingerprinter.
  * Usage: {@code VariantExamples <output folder>}; writes {@code <nn>_original.png}, {@code <nn>_refined.png}, and
