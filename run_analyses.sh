@@ -15,7 +15,7 @@ run() { java -cp "$CP" "de.unijena.cheminf.biosynfoni.analysis.$@"; }
     || python3 -I analysis/python/download_chains.py data/input/biosynthetic_chains_smiles.tsv
 python3 -I analysis/python/chain_molecules.py data/input/biosynthetic_chains_smiles.tsv data/input/chain_molecules.tsv
 
-# count fingerprints (data/counts), original and refined (all 13 pattern variants), without overlap filters
+# count fingerprints (data/counts), original and refined (all 12 pattern variants), without overlap filters
 for SET in chebi_labelled chebi_3star; do
     run CountMatrix counts "data/input/${SET}_compounds.tsv" "data/counts/$SET"
 done
@@ -30,10 +30,10 @@ python3 -I analysis/python/key_statistics.py data/counts/chebi_3star_original.ts
 python3 -I analysis/python/classification.py data "$OUT/classification"
 python3 -I analysis/python/figure2.py "$OUT/key_statistics.tsv" \
     "$OUT/classification/classification_metrics_per_fold.tsv" "$OUT/Figure_2"
-# reaction chains (text, Additional file 1)
+# reaction chains (text, Additional file 2)
 python3 -I analysis/python/reaction_chains.py data "$OUT/chains"
-python3 -I analysis/python/additional_file_1.py "$OUT/chains/biosynthetic_similarity_original_vs_variant.png" \
-    "$OUT/Additional_file_1.pdf"
+python3 -I analysis/python/additional_file_2.py "$OUT/chains/biosynthetic_similarity_original_vs_variant.png" \
+    "$OUT/Additional_file_2.pdf"
 # Fig. 1
 mkdir -p "$OUT/match_examples"
 run MatchExamples "$OUT/match_examples"
@@ -41,6 +41,11 @@ python3 -I analysis/python/figure1.py "$OUT/match_examples" "$OUT"
 # Table 1
 run ExportSmarts "$OUT/smarts.tsv"
 python3 -I analysis/python/table1.py "$OUT/smarts.tsv" "$OUT/table1"
+# Additional file 1 (pattern variants with example matches, after the key statistics)
+mkdir -p "$OUT/variant_examples"
+run VariantExamples "$OUT/variant_examples"
+python3 -I analysis/python/additional_file_1.py "$OUT/variant_examples" "$OUT/key_statistics.tsv" \
+    "$OUT/Additional_file_1.pdf"
 # run time (text)
 run FingerprintRuntime data/input/chebi_labelled_compounds.tsv > "$OUT/runtime.txt"
 echo "done, results in $OUT and data/counts"

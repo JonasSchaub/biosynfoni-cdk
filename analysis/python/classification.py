@@ -1,4 +1,4 @@
-"""Class prediction of the original Biosynfoni study (its Fig. 3b), original patterns vs all 13 pattern variants;
+"""Class prediction of the original Biosynfoni study (its Fig. 3b), original patterns vs all 12 pattern variants;
 the F1 scores per class and fold are Fig. 2b of the brief report.
 
 Reproduces random_forest() of experiments/3_classification.py (multilabel Random Forest, n_estimators=1000,

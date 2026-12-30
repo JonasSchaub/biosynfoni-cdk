@@ -71,30 +71,7 @@ public final class MatchExamples {
                     String method = example.key().getRingSize() > 0 && isVariant
                             ? "relevant carbocycles of size " + example.key().getRingSize()
                             : isVariant ? example.key().getRefinedSmarts() : example.key().getOriginalSmarts();
-                    Set<IChemObject> highlighted = new HashSet<>();
-                    for (int[] match : matches) {
-                        Set<Integer> indices = new HashSet<>();
-                        for (int i : match) {
-                            indices.add(i);
-                        }
-                        if (example.key() == BiosynfoniKey.ALL_STD_AMINOS || example.key() == BiosynfoniKey.NON_STD_AMINOS) {
-                            for (int[] construct : AMINO_ACID_CONSTRUCT.matchAll(molecule)) {
-                                if (construct[0] == match[0]) {
-                                    for (int i : construct) {
-                                        indices.add(i);
-                                    }
-                                }
-                            }
-                        }
-                        for (int i : indices) {
-                            highlighted.add(molecule.getAtom(i));
-                        }
-                        for (IBond bond : molecule.bonds()) {
-                            if (indices.contains(bond.getBegin().getIndex()) && indices.contains(bond.getEnd().getIndex())) {
-                                highlighted.add(bond);
-                            }
-                        }
-                    }
+                    Set<IChemObject> highlighted = MatchExamples.highlighted(molecule, example.key(), matches);
                     String file = args[0] + "/" + example.name() + (isVariant ? "_variant" : "_original") + ".png";
                     new DepictionGenerator().withSize(700, 520).withZoom(4.0).withMargin(20)
                             .withHighlight(highlighted, highlight).withOuterGlowHighlight(7.0)
@@ -104,6 +81,43 @@ public final class MatchExamples {
                 }
             }
         }
+    }
+
+    /**
+     * Returns the atoms and bonds to highlight for the given matches: the matched atoms and the bonds between them; for
+     * the amino acid keys, whose patterns match only the amino nitrogen atom, the amino acid construct of this atom.
+     *
+     * @param molecule the molecule
+     * @param key      the key
+     * @param matches  the matches of the key, as atom indices
+     * @return the atoms and bonds to highlight
+     */
+    static Set<IChemObject> highlighted(IAtomContainer molecule, BiosynfoniKey key, List<int[]> matches) {
+        Set<IChemObject> highlighted = new HashSet<>();
+        for (int[] match : matches) {
+            Set<Integer> indices = new HashSet<>();
+            for (int i : match) {
+                indices.add(i);
+            }
+            if (key == BiosynfoniKey.ALL_STD_AMINOS || key == BiosynfoniKey.NON_STD_AMINOS) {
+                for (int[] construct : AMINO_ACID_CONSTRUCT.matchAll(molecule)) {
+                    if (construct[0] == match[0]) {
+                        for (int i : construct) {
+                            indices.add(i);
+                        }
+                    }
+                }
+            }
+            for (int i : indices) {
+                highlighted.add(molecule.getAtom(i));
+            }
+            for (IBond bond : molecule.bonds()) {
+                if (indices.contains(bond.getBegin().getIndex()) && indices.contains(bond.getEnd().getIndex())) {
+                    highlighted.add(bond);
+                }
+            }
+        }
+        return highlighted;
     }
 
     /**

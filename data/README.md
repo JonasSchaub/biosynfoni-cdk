@@ -41,7 +41,7 @@ Biosynfoni count fingerprints written by `CountMatrix counts`, without overlap f
 | File | Content |
 | --- | --- |
 | `<set>_original.tsv` | original fingerprint (original patterns of Biosynfoni full_1103) |
-| `<set>_variants.tsv` | refined fingerprint (all 13 pattern variants) |
+| `<set>_variants.tsv` | refined fingerprint (all 12 pattern variants) |
 
 `<set>` is `chebi_labelled`, `chebi_3star`, or `chain_molecules`. Every file has a header and one line per compound in
 the order of its input file: the identifier (ChEBI ID or molecule index) and the 39 counts in the key order of
