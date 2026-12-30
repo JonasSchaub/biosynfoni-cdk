@@ -210,6 +210,17 @@ def effect(keys, stats):
     return "Changed ChEBI three-star compounds (of 52,578). " + "; ".join(parts) + "."
 
 
+def label(row):
+    """key and role of an example; for an amino acid that moves from one of the two keys to the other, also that key"""
+    lines = [NAMES[row["key"]], ROLES[row["role"]]]
+    if row["other_key"]:
+        change, other_change = (int(row[f"{prefix}refined"]) - int(row[f"{prefix}original"]) for prefix in ("", "other_"))
+        if change * other_change < 0:
+            other = NAMES[row["other_key"]].lower()
+            lines.append(f"(now: {other})" if other_change > 0 else f"(before: {other})")
+    return "\n".join(lines)
+
+
 def main(examples_dir, statistics_path, output_path):
     examples_dir = Path(examples_dir)
     examples = list(csv.DictReader(open(examples_dir / "examples.tsv", encoding="utf-8"), delimiter="\t"))
@@ -265,7 +276,10 @@ def main(examples_dir, statistics_path, output_path):
                 row_height = row_needed * scale
                 top = y
                 text(fig, 0.06, top - 0.01, row["example"], 30, size=9, weight="bold")
-                fig.text(0.06, top - 0.01 - row_height * 0.45, f"{NAMES[row['key']]}\n{ROLES[row['role']]}",
+                row_label = label(row)
+                # a label with a third line starts a little higher, so that it keeps its distance from the line below
+                label_offset = row_height * 0.45 - (0.006 if row_label.count("\n") > 1 else 0)
+                fig.text(0.06, top - 0.01 - label_offset, row_label,
                          fontsize=8.5, va="top", linespacing=1.3, color="#333333")
                 for x, which in ((0.31, "original"), (0.63, "refined")):
                     ax = fig.add_axes([x, top - row_height + 0.016, 0.32, row_height - 0.02])

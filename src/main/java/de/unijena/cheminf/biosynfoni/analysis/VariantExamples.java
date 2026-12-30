@@ -18,7 +18,8 @@ import java.util.Set;
  * the refined pattern of a key, without overlap filters, highlighted as in Fig. 1 (see
  * {@link MatchExamples#highlighted}). The number of matches is checked against the count of the fingerprinter.
  * Usage: {@code VariantExamples <output folder>}; writes {@code <nn>_original.png}, {@code <nn>_refined.png}, and
- * {@code examples.tsv} (variant, example, key label, role, original count, refined count, SMILES).
+ * {@code examples.tsv} (variant, example, key label, role, original count, refined count, SMILES, and for the two amino
+ * acid keys the label and the counts of the other key, since a residue can move from one key to the other).
  */
 public final class VariantExamples {
 
@@ -112,23 +113,40 @@ public final class VariantExamples {
             new Example("Ring perception", "androstane-3,17-diol", "CC12CCC3C(CCC4CC(O)CCC34C)C1CCC2O",
                     BiosynfoniKey.R_C10, "no longer matched"));
 
+    /**
+     * Returns the other one of the two amino acid keys, which exclude each other, or null for all other keys.
+     */
+    private static BiosynfoniKey otherAminoAcidKey(BiosynfoniKey key) {
+        return switch (key) {
+            case ALL_STD_AMINOS -> BiosynfoniKey.NON_STD_AMINOS;
+            case NON_STD_AMINOS -> BiosynfoniKey.ALL_STD_AMINOS;
+            default -> null;
+        };
+    }
+
     public static void main(String[] args) throws Exception {
         SmilesParser parser = new SmilesParser(SilentChemObjectBuilder.getInstance());
         Color highlight = new Color(232, 145, 61);
         try (PrintWriter table = new PrintWriter(args[0] + "/examples.tsv", "UTF-8")) {
-            table.println("index\tvariant\texample\tkey\trole\toriginal\trefined\tsmiles");
+            table.println("index\tvariant\texample\tkey\trole\toriginal\trefined\tsmiles\tother_key\tother_original\tother_refined");
             for (int index = 0; index < EXAMPLES.size(); index++) {
                 Example example = EXAMPLES.get(index);
+                BiosynfoniKey otherKey = otherAminoAcidKey(example.key());
                 int[] counts = new int[2];
+                int[] otherCounts = new int[2];
                 for (boolean isRefined : new boolean[] {false, true}) {
                     IAtomContainer molecule = parser.parseSmiles(example.smiles());
                     List<int[]> matches = MatchExamples.matches(molecule, example.key(), isRefined);
                     BiosynfoniFingerprinter fingerprinter = new BiosynfoniFingerprinter(false, false, !isRefined);
-                    int count = Molecules.counts(fingerprinter, molecule)[example.key().ordinal()];
+                    int[] allCounts = Molecules.counts(fingerprinter, molecule);
+                    int count = allCounts[example.key().ordinal()];
                     if (matches.size() != count) {
                         throw new IllegalStateException(example.name() + ": " + matches.size() + " matches, count " + count);
                     }
                     counts[isRefined ? 1 : 0] = count;
+                    if (otherKey != null) {
+                        otherCounts[isRefined ? 1 : 0] = allCounts[otherKey.ordinal()];
+                    }
                     Set<IChemObject> highlighted = MatchExamples.highlighted(molecule, example.key(), matches);
                     String file = String.format("%s/%02d_%s.png", args[0], index, isRefined ? "refined" : "original");
                     //large molecules, e.g. NADH, are drawn in a taller frame so that they stay readable
@@ -139,7 +157,9 @@ public final class VariantExamples {
                 }
                 table.println(String.join("\t", String.format("%02d", index), example.variant(), example.name(),
                         example.key().getLabel(), example.role(), String.valueOf(counts[0]), String.valueOf(counts[1]),
-                        example.smiles()));
+                        example.smiles(), otherKey == null ? "" : otherKey.getLabel(),
+                        otherKey == null ? "" : String.valueOf(otherCounts[0]),
+                        otherKey == null ? "" : String.valueOf(otherCounts[1])));
             }
         }
     }
